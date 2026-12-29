@@ -1,0 +1,16 @@
+{
+  "name": "A R Ventures — Electrical Sales & Services",
+  "short_name": "A R Ventures",
+  "description": "Electrical sales and services in Old Hubli, Hubballi. Wires, switches, LED lighting, fans, MCBs, motors, pumps and tools.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050f26",
+  "theme_color": "#071633",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
