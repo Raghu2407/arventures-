@@ -1488,3 +1488,69 @@ section { scroll-margin-top: 86px; }
   .reveal { transform: none; transition: none; }
   .cat-card:hover, .btn:hover, .float-wa:hover { transform: none; }
 }
+
+/* ==========================================================================
+   Kannada / English Language Toggle & Typography
+   ========================================================================== */
+.lang-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 6px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid rgba(255, 196, 0, 0.55);
+  background: rgba(255, 196, 0, 0.12);
+  color: var(--yellow);
+  font-family: "Noto Sans Kannada", "Archivo", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+.lang-toggle:hover {
+  background: var(--yellow);
+  color: var(--navy-950);
+}
+.lang-toggle:active { transform: scale(0.97); }
+.lang-toggle:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .lang-toggle {
+    min-height: 38px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+  }
+}
+
+html[lang="kn"] body,
+html[lang="kn"] button,
+html[lang="kn"] input,
+html[lang="kn"] select,
+html[lang="kn"] textarea {
+  font-family: "Noto Sans Kannada", "Hind", system-ui, -apple-system, sans-serif;
+  line-height: 1.72;
+}
+html[lang="kn"] h1,
+html[lang="kn"] h2,
+html[lang="kn"] h3,
+html[lang="kn"] h4,
+html[lang="kn"] .btn,
+html[lang="kn"] .brand-name,
+html[lang="kn"] .eyebrow,
+html[lang="kn"] .eyebrow-dark {
+  font-family: "Noto Sans Kannada", "Archivo", system-ui, sans-serif;
+  letter-spacing: 0;
+  line-height: 1.28;
+}
+html[lang="kn"] .hero h1 {
+  font-size: clamp(1.95rem, 4.6vw, 3.35rem);
+}
+html[lang="kn"] .page-hero h1 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+}
+

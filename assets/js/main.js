@@ -43,6 +43,16 @@
     }
   }
 
+  function isKn() {
+    return window.ARV_I18N && window.ARV_I18N.getLang() === 'kn';
+  }
+  function tr(en) {
+    return window.ARV_I18N ? window.ARV_I18N.t(en) : en;
+  }
+  function trPlaceholder(en) {
+    return window.ARV_I18N ? window.ARV_I18N.placeholder(en) : en;
+  }
+
   // Quick WhatsApp Enquiry Builder (Home & Contact pages)
   var form = document.getElementById('enquiryForm');
   if (form) {
@@ -58,12 +68,23 @@
     function updateEnquiryLink() {
       var name = nameInput ? nameInput.value.trim() : '';
       var detail = detailInput ? detailInput.value.trim() : '';
-      var greeting = name ? ('Namaskara A R Ventures, I am ' + name + '. ') : 'Namaskara A R Ventures, ';
-      var body = mode === 'product'
-        ? ('please share rates and availability for ' + (catSelect ? catSelect.value : 'electrical items') + '.')
-        : 'I need service/repair help. Please guide me.';
-      var msg = greeting + body;
-      if (detail) msg += ' Detail: ' + detail;
+      var catVal = catSelect ? catSelect.value : 'electrical items';
+      var msg;
+      if (isKn()) {
+        var greetingKn = name ? ('ನಮಸ್ಕಾರ ಎ ಆರ್ ವೆಂಚರ್ಸ್, ನಾನು ' + name + '. ') : 'ನಮಸ್ಕಾರ ಎ ಆರ್ ವೆಂಚರ್ಸ್, ';
+        var bodyKn = mode === 'product'
+          ? (tr(catVal) + ' ದರ ಮತ್ತು ಲಭ್ಯತೆ ತಿಳಿಸಿ.')
+          : 'ನನಗೆ ಸೇವೆ/ರಿಪೇರಿ ಸಹಾಯ ಬೇಕು. ದಯವಿಟ್ಟು ಮಾರ್ಗದರ್ಶನ ನೀಡಿ.';
+        msg = greetingKn + bodyKn;
+        if (detail) msg += ' ವಿವರ: ' + detail;
+      } else {
+        var greeting = name ? ('Namaskara A R Ventures, I am ' + name + '. ') : 'Namaskara A R Ventures, ';
+        var body = mode === 'product'
+          ? ('please share rates and availability for ' + catVal + '.')
+          : 'I need service/repair help. Please guide me.';
+        msg = greeting + body;
+        if (detail) msg += ' Detail: ' + detail;
+      }
       if (sendBtn) sendBtn.href = waUrl(msg);
     }
 
@@ -73,9 +94,10 @@
       if (segService) segService.setAttribute('aria-pressed', nextMode === 'service' ? 'true' : 'false');
       if (catLabel) catLabel.style.display = nextMode === 'product' ? '' : 'none';
       if (detailInput) {
-        detailInput.placeholder = nextMode === 'product'
+        var rawPh = nextMode === 'product'
           ? 'e.g. 1.5 sq mm wire, 2 coils'
           : 'e.g. ceiling fan not working, switchboard sparking';
+        detailInput.placeholder = trPlaceholder(rawPh);
       }
       updateEnquiryLink();
     }
@@ -85,6 +107,7 @@
     if (catSelect) catSelect.addEventListener('change', updateEnquiryLink);
     if (nameInput) nameInput.addEventListener('input', updateEnquiryLink);
     if (detailInput) detailInput.addEventListener('input', updateEnquiryLink);
+    window.addEventListener('arv:langchange', function () { setMode(mode); });
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     updateEnquiryLink();
   }
@@ -112,7 +135,6 @@
   if (builderForm) {
     var itemCat = document.getElementById('builderCategory');
     var itemSpec = document.getElementById('builderSpec');
-    var addBtn = document.getElementById('builderAdd');
     var listEl = document.getElementById('builderList');
     var emptyEl = document.getElementById('builderEmpty');
     var sendListBtn = document.getElementById('builderSendWa');
@@ -122,7 +144,11 @@
       listEl.innerHTML = '';
       if (items.length === 0) {
         emptyEl.hidden = false;
-        sendListBtn.href = waUrl('Namaskara A R Ventures, I would like to share an electrical material list for rates and availability.');
+        sendListBtn.href = waUrl(
+          isKn()
+            ? 'ನಮಸ್ಕಾರ ಎ ಆರ್ ವೆಂಚರ್ಸ್, ನಾನು ಎಲೆಕ್ಟ್ರಿಕಲ್ ಸಾಮಗ್ರಿ ಪಟ್ಟಿಯನ್ನು ದರ ಮತ್ತು ಲಭ್ಯತೆಗಾಗಿ ಕಳುಹಿಸಲು ಬಯಸುತ್ತೇನೆ.'
+            : 'Namaskara A R Ventures, I would like to share an electrical material list for rates and availability.'
+        );
         return;
       }
       emptyEl.hidden = true;
@@ -131,9 +157,10 @@
         var li = document.createElement('li');
         li.className = 'list-item';
 
+        var displayCat = tr(entry.category);
         var text = document.createElement('span');
         var strong = document.createElement('strong');
-        strong.textContent = entry.category;
+        strong.textContent = displayCat;
         text.appendChild(strong);
         if (entry.spec) {
           text.appendChild(document.createTextNode(' — ' + entry.spec));
@@ -142,8 +169,8 @@
         var rm = document.createElement('button');
         rm.type = 'button';
         rm.className = 'list-remove';
-        rm.setAttribute('aria-label', 'Remove ' + entry.category);
-        rm.textContent = 'Remove';
+        rm.setAttribute('aria-label', tr('Remove') + ' ' + displayCat);
+        rm.textContent = tr('Remove');
         rm.addEventListener('click', function () {
           items.splice(idx, 1);
           renderList();
@@ -153,10 +180,12 @@
         li.appendChild(rm);
         listEl.appendChild(li);
 
-        lines.push((idx + 1) + '. ' + entry.category + (entry.spec ? ' (' + entry.spec + ')' : ''));
+        lines.push((idx + 1) + '. ' + displayCat + (entry.spec ? ' (' + entry.spec + ')' : ''));
       });
 
-      var msg = 'Namaskara A R Ventures, please share rates and availability for this list:\n' + lines.join('\n');
+      var msg = (isKn()
+        ? 'ನಮಸ್ಕಾರ ಎ ಆರ್ ವೆಂಚರ್ಸ್, ಈ ಪಟ್ಟಿಯ ದರ ಮತ್ತು ಲಭ್ಯತೆ ತಿಳಿಸಿ:\n'
+        : 'Namaskara A R Ventures, please share rates and availability for this list:\n') + lines.join('\n');
       sendListBtn.href = waUrl(msg);
     }
 
@@ -173,6 +202,8 @@
       e.preventDefault();
       addItem();
     });
+
+    window.addEventListener('arv:langchange', renderList);
 
     // Quick-add buttons inside product cards
     document.querySelectorAll('[data-add-item]').forEach(function (btn) {
